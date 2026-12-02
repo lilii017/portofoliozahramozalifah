@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generator Palet Warna | Zahra Mozalifah</title>
+  <style>
+    :root { --navy-900:#0f1b2d; --navy-700:#1b2a41; --navy-500:#324a6d; --beige-100:#f6f1e7; --beige-200:#ebe3d2; --beige-400:#cdbfa5; --grey-100:#e6e7e9; --grey-700:#4a4f57; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: "Segoe UI", Arial, sans-serif; color: var(--grey-700); background: var(--beige-100); }
+    .bar { padding: 1.5rem clamp(1rem, 5vw, 3rem) 1rem; background: var(--navy-700); color: var(--grey-100); }
+    .bar h1 { margin: .75rem 0 .25rem; color: var(--beige-100); font-size: clamp(1.8rem, 5vw, 2.6rem); }
+    .bar p { margin: 0; }
+    .back { color: var(--beige-400); text-decoration: none; font-weight: 600; }
+    .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; padding: 1.25rem clamp(1rem, 5vw, 3rem) 0; }
+    label { display: grid; gap: .3rem; font-weight: 600; color: var(--navy-700); }
+    select { padding: .65rem .8rem; font: inherit; color: var(--navy-900); background: #fff; border: 2px solid var(--beige-400); border-radius: 10px; }
+    .btn { padding: .75rem 1.3rem; font: inherit; font-weight: 700; color: var(--beige-100); background: var(--navy-700); border: 2px solid var(--navy-700); border-radius: 12px; cursor: pointer; }
+    .btn:hover { background: var(--navy-500); border-color: var(--navy-500); }
+    .btn-line { color: var(--navy-700); background: transparent; }
+    .btn-line:hover { color: var(--navy-700); background: var(--beige-200); border-color: var(--navy-700); }
+    :focus-visible { outline: 3px solid var(--navy-500); outline-offset: 3px; }
+    .hint { margin: .75rem clamp(1rem, 5vw, 3rem) 1rem; font-size: .9rem; }
+    kbd { padding: .1rem .5rem; background: #fff; border: 1px solid var(--beige-400); border-radius: 6px; }
+    .palette { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); min-height: 22rem; margin: 0 clamp(1rem, 5vw, 3rem) 2rem; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(27,42,65,.18); }
+    .swatch { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .6rem; padding: 1.5rem .5rem; transition: background .35s; }
+    .hex { padding: .4rem .7rem; font: 700 1.05rem Consolas, monospace; color: inherit; background: transparent; border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
+    .hex:hover { border-color: currentColor; }
+    .lock { padding: .35rem .8rem; font: inherit; font-size: .85rem; color: inherit; background: transparent; border: 2px solid currentColor; border-radius: 999px; cursor: pointer; opacity: .75; }
+    .lock[aria-pressed="true"] { opacity: 1; font-weight: 700; background: rgba(255,255,255,.25); }
+    .toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 150%); padding: .7rem 1.4rem; color: var(--beige-100); background: var(--navy-900); border-radius: 999px; transition: transform .3s; }
+    .toast.show { transform: translate(-50%, 0); }
+    @media (max-width: 700px) { .palette { grid-template-columns: 1fr; } .swatch { flex-direction: row; justify-content: space-between; padding: 1.1rem 1.25rem; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="back" href="../Index.html">&larr; Kembali ke portofolio</a>
+    <h1>Generator Palet Warna</h1>
+    <p>Buat kombinasi warna untuk desainmu. Kunci warna yang kamu suka, lalu buat ulang sisanya.</p>
+  </header>
+
+  <section class="controls" aria-label="Pengaturan palet">
+    <label>Gaya palet
+      <select id="mode">
+        <option value="analog">Analog (warna bersebelahan)</option>
+        <option value="komplementer">Komplementer (berlawanan)</option>
+        <option value="monokrom">Monokrom (satu warna)</option>
+        <option value="acak">Acak</option>
+      </select>
+    </label>
+    <button type="button" class="btn" id="buat">Buat palet baru</button>
+    <button type="button" class="btn btn-line" id="salinCss">Salin sebagai CSS</button>
+  </section>
+  <p class="hint">Tips: tekan tombol <kbd>Spasi</kbd> untuk membuat palet baru.</p>
+
+  <main class="palette" id="palette" aria-live="polite"></main>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const JUMLAH = 5;
+    const palette = document.getElementById("palette");
+    const modeSelect = document.getElementById("mode");
+    const toast = document.getElementById("toast");
+
+    let warna = Array.from({ length: JUMLAH }, () => ({ hex: "#000000", kunci: false }));
+    const acak = (min, max) => Math.round(min + Math.random() * (max - min));
+
+    function hslKeHex(h, s, l) {
+      h = ((h % 360) + 360) % 360;
+      s /= 100;
+      l /= 100;
+      const a = s * Math.min(l, 1 - l);
+      const f = (n) => {
+        const k = (n + h / 30) % 12;
+        const c = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * c).toString(16).padStart(2, "0");
+      };
+      return `#${f(0)}${f(8)}${f(4)}`;
+    }
+
+    function hexKeHue(hex) {
+      const r = parseInt(hex.slice(1, 3), 16) / 255;
+      const g = parseInt(hex.slice(3, 5), 16) / 255;
+      const b = parseInt(hex.slice(5, 7), 16) / 255;
+      const max = Math.max(r, g, b);
+      const d = max - Math.min(r, g, b);
+      if (d === 0) return acak(0, 359);
+      let h;
+      if (max === r) h = ((g - b) / d) % 6;
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      return Math.round(h * 60 + 360) % 360;
+    }
+
+    function warnaTeks(hex) {
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#0f1b2d" : "#ffffff";
+    }
+
+    function buatPalet() {
+      const mode = modeSelect.value;
+      const terkunci = warna.find((w) => w.kunci);
+      const dasar = terkunci ? hexKeHue(terkunci.hex) : acak(0, 359);
+
+      warna.forEach((w, i) => {
+        if (w.kunci) return;
+        let h, s, l;
+        if (mode === "analog") {
+          h = dasar + (i - 2) * 25; s = acak(45, 75); l = acak(35, 75);
+        } else if (mode === "komplementer") {
+          h = i % 2 === 0 ? dasar : dasar + 180; s = acak(40, 75); l = 25 + i * 14;
+        } else if (mode === "monokrom") {
+          h = dasar; s = acak(30, 60); l = 20 + i * 15;
+        } else {
+          h = acak(0, 359); s = acak(45, 80); l = acak(30, 80);
+        }
+        w.hex = hslKeHex(h, s, l);
+      });
+      tampilkan();
+    }
+
+    function tampilkan() {
+      palette.textContent = "";
+      warna.forEach((w, i) => {
+        const kotak = document.createElement("div");
+        kotak.className = "swatch";
+        kotak.style.background = w.hex;
+        kotak.style.color = warnaTeks(w.hex);
+
+        const hex = document.createElement("button");
+        hex.type = "button";
+        hex.className = "hex";
+        hex.textContent = w.hex.toUpperCase();
+        hex.setAttribute("aria-label", `Salin warna ${w.hex}`);
+        hex.addEventListener("click", () => salin(w.hex.toUpperCase(), "Warna disalin"));
+
+        const kunci = document.createElement("button");
+        kunci.type = "button";
+        kunci.className = "lock";
+        kunci.textContent = w.kunci ? "Terkunci" : "Kunci";
+        kunci.setAttribute("aria-pressed", String(w.kunci));
+        kunci.addEventListener("click", () => {
+          warna[i].kunci = !warna[i].kunci;
+          tampilkan();
+        });
+
+        kotak.append(hex, kunci);
+        palette.appendChild(kotak);
+      });
+    }
+
+    async function salin(teks, pesan) {
+      try {
+        await navigator.clipboard.writeText(teks);
+        tampilToast(pesan);
+      } catch (err) {
+        tampilToast("Gagal menyalin");
+      }
+    }
+
+    function tampilToast(pesan) {
+      toast.textContent = pesan;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    document.getElementById("buat").addEventListener("click", buatPalet);
+    modeSelect.addEventListener("change", buatPalet);
+
+    document.getElementById("salinCss").addEventListener("click", () => {
+      const baris = warna.map((w, i) => `  --warna-${i + 1}: ${w.hex};`).join("\n");
+      salin(`:root {\n${baris}\n}`, "Kode CSS disalin");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target.tagName;
+      if (e.code === "Space" && tag !== "BUTTON" && tag !== "SELECT") {
+        e.preventDefault();
+        buatPalet();
+      }
+    });
+
+    buatPalet();
+  </script>
+</body>
+</html>

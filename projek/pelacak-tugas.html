@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pelacak Tugas Kuliah | Zahra Mozalifah</title>
+  <style>
+    :root { --navy-900:#0f1b2d; --navy-700:#1b2a41; --navy-500:#324a6d; --beige-100:#f6f1e7; --beige-200:#ebe3d2; --beige-400:#cdbfa5; --grey-100:#e6e7e9; --grey-400:#8d939c; --grey-700:#4a4f57; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: "Segoe UI", Arial, sans-serif; line-height: 1.55; color: var(--grey-700); background: linear-gradient(160deg, var(--beige-100), var(--grey-100)); }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .back { color: var(--navy-500); text-decoration: none; font-weight: 600; }
+    h1 { margin: 1rem 0 .25rem; color: var(--navy-700); font-size: 2.1rem; }
+    .lead { margin: 0 0 1.5rem; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1.25rem; }
+    .summary div { padding: 1rem; text-align: center; background: var(--navy-700); border-radius: 14px; }
+    .summary b { display: block; color: var(--beige-100); font-size: 1.8rem; }
+    .summary span { color: var(--beige-400); font-size: .9rem; }
+    .form { display: grid; gap: .9rem; padding: 1.25rem; background: #fff; border-radius: 16px; box-shadow: 0 6px 20px rgba(27,42,65,.08); }
+    label { display: grid; gap: .3rem; font-weight: 600; color: var(--navy-700); }
+    input[type="text"], input[type="date"] { padding: .65rem .8rem; font: inherit; color: var(--navy-900); background: var(--beige-100); border: 1px solid var(--beige-400); border-radius: 10px; }
+    :focus-visible { outline: 3px solid var(--navy-500); outline-offset: 2px; }
+    .btn { padding: .8rem 1.3rem; font: inherit; font-weight: 700; color: var(--beige-100); background: var(--navy-700); border: 0; border-radius: 12px; cursor: pointer; }
+    .btn:hover { background: var(--navy-500); }
+    .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0 1rem; }
+    .chip { padding: .45rem 1.1rem; font: inherit; color: var(--navy-700); background: transparent; border: 2px solid var(--navy-700); border-radius: 999px; cursor: pointer; }
+    .chip.is-active { color: var(--beige-100); background: var(--navy-700); }
+    .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+    .task { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; padding: 1rem 1.1rem; background: #fff; border-left: 6px solid var(--navy-700); border-radius: 14px; }
+    .task.done { opacity: .6; border-left-color: var(--grey-400); }
+    .task.done .judul { text-decoration: line-through; }
+    .task input[type="checkbox"] { width: 1.3rem; height: 1.3rem; accent-color: var(--navy-700); }
+    .judul { display: block; font-weight: 700; color: var(--navy-700); word-break: break-word; }
+    .meta { font-size: .9rem; color: var(--grey-400); }
+    .badge { display: inline-block; margin-top: .3rem; padding: .15rem .7rem; font-size: .85rem; font-weight: 700; color: var(--navy-700); background: var(--beige-200); border-radius: 999px; }
+    .badge.telat { color: #7a1f1f; background: #f4dede; }
+    .badge.hari-ini { color: var(--beige-100); background: var(--navy-500); }
+    .del { padding: .4rem .8rem; font: inherit; font-size: .9rem; color: var(--grey-700); background: transparent; border: 1px solid var(--beige-400); border-radius: 10px; cursor: pointer; }
+    .del:hover { color: #7a1f1f; border-color: #7a1f1f; }
+    .empty { padding: 1.5rem; text-align: center; background: #fff; border-radius: 14px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" href="../Index.html">&larr; Kembali ke portofolio</a>
+    <h1>Pelacak Tugas Kuliah</h1>
+    <p class="lead">Catat tugas dan deadline-nya. Data tersimpan di browsermu, jadi tidak hilang saat halaman ditutup.</p>
+
+    <section class="summary" aria-label="Ringkasan">
+      <div><b id="sTotal">0</b><span>Total</span></div>
+      <div><b id="sSelesai">0</b><span>Selesai</span></div>
+      <div><b id="sTelat">0</b><span>Terlambat</span></div>
+    </section>
+
+    <form class="form" id="form">
+      <label>Nama tugas
+        <input type="text" id="judul" maxlength="80" required placeholder="Contoh: Laporan praktikum basis data">
+      </label>
+      <label>Mata kuliah
+        <input type="text" id="matkul" maxlength="50" placeholder="Contoh: Basis Data">
+      </label>
+      <label>Deadline
+        <input type="date" id="deadline" required>
+      </label>
+      <button class="btn" type="submit">Tambah tugas</button>
+    </form>
+
+    <div class="filters" role="group" aria-label="Filter tugas">
+      <button class="chip is-active" data-filter="semua" aria-pressed="true">Semua</button>
+      <button class="chip" data-filter="belum" aria-pressed="false">Belum selesai</button>
+      <button class="chip" data-filter="selesai" aria-pressed="false">Selesai</button>
+    </div>
+
+    <ul class="tasks" id="tasks"></ul>
+    <p class="empty" id="empty" hidden>Belum ada tugas di sini. Tambahkan tugas pertamamu lewat formulir di atas.</p>
+  </main>
+
+  <script>
+    const KUNCI = "tugas-zahra";
+    const MS_HARI = 24 * 60 * 60 * 1000;
+
+    const form = document.getElementById("form");
+    const daftar = document.getElementById("tasks");
+    const kosong = document.getElementById("empty");
+    const chips = document.querySelectorAll(".chip");
+
+    let tugas = muat();
+    let filter = "semua";
+
+    function muat() {
+      try {
+        return JSON.parse(localStorage.getItem(KUNCI)) || [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function simpan() {
+      try {
+        localStorage.setItem(KUNCI, JSON.stringify(tugas));
+      } catch (err) {}
+    }
+
+    function keTanggal(teks) {
+      const [y, m, d] = teks.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function selisihHari(teks) {
+      const hariIni = new Date();
+      hariIni.setHours(0, 0, 0, 0);
+      return Math.round((keTanggal(teks) - hariIni) / MS_HARI);
+    }
+
+    function labelDeadline(t) {
+      const s = selisihHari(t.deadline);
+      if (t.selesai) return { teks: "Selesai", kelas: "" };
+      if (s < 0) return { teks: `Terlambat ${Math.abs(s)} hari`, kelas: "telat" };
+      if (s === 0) return { teks: "Deadline hari ini", kelas: "hari-ini" };
+      if (s === 1) return { teks: "Besok", kelas: "" };
+      return { teks: `${s} hari lagi`, kelas: "" };
+    }
+
+    function formatTanggal(teks) {
+      return keTanggal(teks).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function tampilkan() {
+      const terurut = [...tugas].sort((a, b) => {
+        if (a.selesai !== b.selesai) return a.selesai ? 1 : -1;
+        return a.deadline.localeCompare(b.deadline);
+      });
+
+      const terlihat = terurut.filter((t) =>
+        filter === "semua" ? true : filter === "selesai" ? t.selesai : !t.selesai
+      );
+
+      daftar.textContent = "";
+      terlihat.forEach((t) => daftar.appendChild(buatItem(t)));
+      kosong.hidden = terlihat.length > 0;
+
+      document.getElementById("sTotal").textContent = tugas.length;
+      document.getElementById("sSelesai").textContent = tugas.filter((t) => t.selesai).length;
+      document.getElementById("sTelat").textContent = tugas.filter((t) => !t.selesai && selisihHari(t.deadline) < 0).length;
+    }
+
+    function buatItem(t) {
+      const li = document.createElement("li");
+      li.className = "task" + (t.selesai ? " done" : "");
+
+      const cek = document.createElement("input");
+      cek.type = "checkbox";
+      cek.checked = t.selesai;
+      cek.setAttribute("aria-label", `Tandai selesai: ${t.judul}`);
+      cek.addEventListener("change", () => {
+        t.selesai = cek.checked;
+        simpan();
+        tampilkan();
+      });
+
+      const isi = document.createElement("div");
+      const judul = document.createElement("span");
+      judul.className = "judul";
+      judul.textContent = t.judul;
+
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = [t.matkul, formatTanggal(t.deadline)].filter(Boolean).join(" | ");
+
+      const info = labelDeadline(t);
+      const badge = document.createElement("span");
+      badge.className = "badge " + info.kelas;
+      badge.textContent = info.teks;
+
+      isi.append(judul, meta, document.createElement("br"), badge);
+
+      const hapus = document.createElement("button");
+      hapus.type = "button";
+      hapus.className = "del";
+      hapus.textContent = "Hapus";
+      hapus.addEventListener("click", () => {
+        tugas = tugas.filter((x) => x.id !== t.id);
+        simpan();
+        tampilkan();
+      });
+
+      li.append(cek, isi, hapus);
+      return li;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const judul = document.getElementById("judul").value.trim();
+      const deadline = document.getElementById("deadline").value;
+      if (!judul || !deadline) return;
+
+      tugas.push({
+        id: Date.now(),
+        judul,
+        matkul: document.getElementById("matkul").value.trim(),
+        deadline,
+        selesai: false,
+      });
+      simpan();
+      form.reset();
+      tampilkan();
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chips.forEach((c) => {
+          c.classList.remove("is-active");
+          c.setAttribute("aria-pressed", "false");
+        });
+        chip.classList.add("is-active");
+        chip.setAttribute("aria-pressed", "true");
+        filter = chip.dataset.filter;
+        tampilkan();
+      });
+    });
+
+    tampilkan();
+  </script>
+</body>
+</html>

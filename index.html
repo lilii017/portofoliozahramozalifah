@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zahra Mozalifah | Portofolio</title>
+  <meta name="description" content="Portofolio Zahra Mozalifah, mahasiswa Informatika Universitas Satya Terra Bhinneka.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Navigasi utama">
+      <a class="nav-brand" href="#beranda">Zahra.</a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#tentang">Tentang</a></li>
+        <li><a href="#proyek">Proyek</a></li>
+        <li><a href="#keahlian">Keahlian</a></li>
+        <li><a href="#kontak" class="nav-cta">Kontak</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- BERANDA -->
+    <section class="hero" id="beranda">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <p class="hero-badge"><span class="dot" aria-hidden="true"></span>Mahasiswa Informatika &bull; Semester 5</p>
+          <p class="hero-hi">Halo, saya</p>
+          <h1>Zahra Mozalifah</h1>
+          <p class="hero-sub">Mahasiswa Informatika di Universitas Satya Terra Bhinneka.</p>
+          <p class="hero-desc">Saya membuat desain grafis, rancangan UI/UX, dan website yang rapi serta mudah dipakai.</p>
+          <div class="hero-actions">
+            <a class="btn btn-solid" href="#proyek">Lihat proyek</a>
+            <a class="btn btn-outline" href="#kontak">Hubungi saya</a>
+          </div>
+        </div>
+
+        <aside class="profile-card" aria-label="Ringkasan profil">
+          <img class="hero-photo" src="profil.jpeg" alt="Foto Zahra Mozalifah">
+          <h2 class="profile-name">Zahra Mozalifah</h2>
+          <p class="profile-role">Fakultas Teknologi Ilmu Komputer</p>
+          <dl class="stats">
+            <div><dt>Semester</dt><dd>5</dd></div>
+            <div><dt>IPK saat ini</dt><dd>3.75</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TENTANG -->
+    <section class="section" id="tentang">
+      <div class="section-head">
+        <h2>Tentang saya</h2>
+        <p>Perjalanan pendidikan saya sejauh ini.</p>
+      </div>
+      <div class="about">
+        <ol class="timeline">
+          <li>
+            <span class="tl-date">1 Januari 2007</span>
+            <strong>Lahir</strong>
+          </li>
+          <li>
+            <span class="tl-date">Tamat</span>
+            <strong>SMK Negeri 1 Sei Rampah</strong>
+          </li>
+          <li class="tl-now">
+            <span class="tl-date">Sekarang</span>
+            <strong>Universitas Satya Terra Bhinneka</strong>
+            <span>Prodi Informatika, Fakultas Teknologi Ilmu Komputer</span>
+          </li>
+        </ol>
+        <div class="about-text">
+          <p>Saya <b>Zahra Mozalifah</b>, mahasiswa Informatika yang tertarik pada desain dan pengembangan web.</p>
+          <p>Saya suka mengubah ide menjadi tampilan yang jelas dan nyaman dipakai. Karena itu saya belajar desain grafis, UI/UX, dan <b>HTML, CSS, serta JavaScript</b> secara bersamaan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROYEK -->
+    <section class="section section-grey" id="proyek">
+      <div class="section-head">
+        <h2>Proyek pilihan</h2>
+        <p>Karya dan latihan yang saya kerjakan selama belajar.</p>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filter proyek berdasarkan jenis">
+        <button class="filter-btn is-active" data-filter="semua" aria-pressed="true">Semua</button>
+        <button class="filter-btn" data-filter="web" aria-pressed="false">Web</button>
+        <button class="filter-btn" data-filter="desain" aria-pressed="false">Desain</button>
+        <button class="filter-btn" data-filter="pemrograman" aria-pressed="false">Pemrograman</button>
+      </div>
+      <p class="filter-status" id="filterStatus" aria-live="polite"></p>
+
+      <div class="project-list" id="projectList">
+        <article class="project" data-category="web">
+          <div class="project-info">
+            <h3>Website Portofolio Pribadi</h3>
+            <p>Website satu halaman berisi profil, keahlian, proyek, dan kontak, lengkap dengan lihat sertifikat.</p>
+          </div>
+          <ul class="tags"><li>Web</li><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+          <a class="project-link" href="#beranda">Lihat proyek <span aria-hidden="true">&nearr;</span></a>
+        </article>
+
+        <article class="project" data-category="desain">
+          <div class="project-info">
+            <h3>Generator Palet Warna</h3>
+            <p>Alat untuk membuat kombinasi warna desain. Warna bisa dikunci, disalin, dan diekspor sebagai kode CSS.</p>
+          </div>
+          <ul class="tags"><li>Desain</li><li>Warna</li><li>JavaScript</li></ul>
+          <a class="project-link" href="projek/palet-warna.html" target="_blank" rel="noopener noreferrer">Lihat proyek <span aria-hidden="true">&nearr;</span></a>
+        </article>
+
+        <article class="project" data-category="pemrograman">
+          <div class="project-info">
+            <h3>Pelacak Tugas Kuliah</h3>
+            <p>Aplikasi pencatat tugas dengan hitung mundur deadline, penanda selesai, dan data yang tersimpan di browser.</p>
+          </div>
+          <ul class="tags"><li>Pemrograman</li><li>JavaScript</li><li>Penyimpanan data</li></ul>
+          <a class="project-link" href="projek/pelacak-tugas.html" target="_blank" rel="noopener noreferrer">Lihat proyek <span aria-hidden="true">&nearr;</span></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- KEAHLIAN -->
+    <section class="section section-navy" id="keahlian">
+      <div class="section-head">
+        <h2>Keahlian</h2>
+        <p>Kemampuan yang sudah saya latih dan buktikan.</p>
+      </div>
+      <div class="skills">
+        <article class="skill">
+          <h3>Sertifikat MOS</h3>
+          <p>Microsoft Office Specialist untuk dokumen, data, dan presentasi.</p>
+          <button class="cert-btn" type="button" data-src="mos.jpeg" data-judul="Sertifikat MOS">Lihat sertifikat</button>
+        </article>
+        <article class="skill">
+          <h3>Juara 1 Desain Grafis</h3>
+          <p>Sertifikat juara 1 dalam lomba desain grafis.</p>
+          <button class="cert-btn" type="button" data-src="designgrafis.jpeg" data-judul="Sertifikat Juara 1 Desain Grafis">Lihat sertifikat</button>
+        </article>
+        <article class="skill">
+          <h3>UI/UX</h3>
+          <p>Merancang tampilan yang jelas, rapi, dan mudah digunakan.</p>
+        </article>
+        <article class="skill">
+          <h3>HTML</h3>
+          <p>Menyusun struktur halaman website dengan HTML.</p>
+        </article>
+      </div>
+
+      <h3 class="tools-title">Teknologi dan tools</h3>
+      <ul class="tools">
+        <li class="tool"><span class="tool-badge">&lt;/&gt;</span><span><b>HTML5</b><small>Semantic markup</small></span></li>
+        <li class="tool"><span class="tool-badge">#</span><span><b>CSS3</b><small>Flexbox dan Grid</small></span></li>
+        <li class="tool"><span class="tool-badge">JS</span><span><b>JavaScript</b><small>ES6+ dan DOM</small></span></li>
+        <li class="tool"><span class="tool-badge">Git</span><span><b>Git dan GitHub</b><small>Version control</small></span></li>
+        <li class="tool"><span class="tool-badge">&gt;_</span><span><b>VS Code</b><small>Code editor</small></span></li>
+        <li class="tool"><span class="tool-badge">Fg</span><span><b>Figma</b><small>Desain UI/UX</small></span></li>
+      </ul>
+    </section>
+
+    <!-- KONTAK -->
+    <section class="section" id="kontak">
+      <div class="contact">
+        <div class="contact-intro">
+          <h2>Mari berkenalan</h2>
+          <p>Punya pertanyaan, ajakan kerja sama, atau sekadar ingin menyapa? Pilih cara yang paling nyaman.</p>
+        </div>
+        <ul class="contact-list">
+          <li>
+            <a class="contact-item" href="https://www.instagram.com/zhramzlfh_/" target="_blank" rel="noopener noreferrer">
+              <span class="contact-badge">IG</span>
+              <span class="contact-label"><small>Instagram</small>@zhramzlfh_</span>
+              <span class="contact-go">Buka</span>
+            </a>
+          </li>
+          <li>
+            <a class="contact-item" href="https://wa.me/62895327000917?text=Halo%20Zahra%2C%20saya%20melihat%20portofolio%20kamu." target="_blank" rel="noopener noreferrer">
+              <span class="contact-badge">WA</span>
+              <span class="contact-label"><small>WhatsApp</small>0895-3270-00917</span>
+              <span class="contact-go">Chat</span>
+            </a>
+          </li>
+          <li>
+            <a class="contact-item" href="mailto:zahramozalifah039@gmail.com?subject=Halo%20Zahra&body=Halo%20Zahra%2C%20saya%20melihat%20portofolio%20kamu.">
+              <span class="contact-badge">@</span>
+              <span class="contact-label"><small>Email</small>zahramozalifah039@gmail.com</span>
+              <span class="contact-go">Kirim</span>
+            </a>
+          </li>
+        </ul>
+        <button class="btn btn-line copy-btn" id="copyEmail" type="button">Salin alamat email</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; <span id="year">2026</span> Zahra Mozalifah. Informatika, Universitas Satya Terra Bhinneka.</p>
+  </footer>
+
+  <dialog class="cert-dialog" id="certDialog" aria-labelledby="certTitle">
+    <div class="cert-head">
+      <h3 id="certTitle">Sertifikat</h3>
+      <button class="cert-close" id="certClose" type="button" aria-label="Tutup">Tutup</button>
+    </div>
+    <img id="certImg" alt="">
+    <p class="cert-missing" id="certMissing" hidden>Gambar sertifikat belum ditemukan. Simpan file sertifikat di folder yang sama dengan index.html.</p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="Script.js"></script>
+</body>
+</html>
